@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DSST Trainer — latihan kecepatan visual & memori kerja dengan pengacakan dinamis dan banyak variasi mode." />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <title>DSST Trainer — Anti-Hafal Edition</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>DSST Trainer — Anti-Hafal Edition</h1>
+        <p>Latihan kecepatan visual & memori kerja dengan pengacakan dinamis</p>
+      </div>
+      <div class="header-right">
+        <select id="themeSelect" aria-label="Tema">
+          <option value="dark">Tema: Gelap</option>
+          <option value="light">Tema: Terang</option>
+          <option value="contrast">Tema: Kontras Tinggi</option>
+        </select>
+        <span class="badge">Version 2</span>
+      </div>
+    </header>
+
+    <!-- SETUP -->
+    <div id="setupView">
+      <div class="preset-row">
+        <span class="label">Preset cepat</span>
+        <button class="chip" data-preset="santai" type="button">🌿 Santai</button>
+        <button class="chip" data-preset="standar" type="button">🎯 Standar</button>
+        <button class="chip" data-preset="hardcore" type="button">🔥 Hardcore</button>
+        <button class="chip" data-preset="memori" type="button">🧠 Memori</button>
+        <button class="chip" data-preset="sprint" type="button">⚡ Sprint 30 Soal</button>
+      </div>
+
+      <div class="setup-grid">
+        <div class="card">
+          <h2>Format Tes</h2>
+          <div class="field">
+            <label for="testMode">Tipe selesai</label>
+            <select id="testMode">
+              <option value="time" selected>Berbasis waktu (sebanyak mungkin)</option>
+              <option value="count">Berbasis target (secepat mungkin)</option>
+            </select>
+          </div>
+          <div class="field" id="rowDuration">
+            <label for="durationSec">Durasi</label>
+            <select id="durationSec">
+              <option value="30">30 detik (kilat)</option>
+              <option value="60">60 detik</option>
+              <option value="90">90 detik</option>
+              <option value="120" selected>120 detik (standar)</option>
+              <option value="180">180 detik (ketahanan)</option>
+            </select>
+          </div>
+          <div class="field hidden" id="rowTarget">
+            <label for="targetCount">Target jawaban benar</label>
+            <select id="targetCount">
+              <option value="20">20 soal</option>
+              <option value="30" selected>30 soal</option>
+              <option value="50">50 soal</option>
+              <option value="80">80 soal</option>
+              <option value="120">120 soal</option>
+            </select>
+          </div>
+          <p class="mode-desc" id="testModeDesc"></p>
+        </div>
+
+        <div class="card">
+          <h2>Kesulitan & Simbol</h2>
+          <div class="field">
+            <label for="keyCount">Jumlah pasangan kunci</label>
+            <select id="keyCount">
+              <option value="5">5 pasang (mudah)</option>
+              <option value="7">7 pasang (sedang)</option>
+              <option value="9" selected>9 pasang (standar)</option>
+              <option value="12">12 pasang (berat)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="symbolBank">Jenis simbol</label>
+            <select id="symbolBank">
+              <option value="geometric" selected>Geometris abstrak (27, sangat mirip)</option>
+              <option value="unicode">Karakter Yunani & teknis (24)</option>
+              <option value="colored">Bentuk berwarna (48 kombinasi)</option>
+              <option value="dots">Pola titik 3×3 (24)</option>
+              <option value="emoji">Emoji (24)</option>
+              <option value="mixed">Campuran semua jenis (±150)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="directionMode">Arah pencocokan</label>
+            <select id="directionMode">
+              <option value="digit_to_symbol" selected>Angka → Simbol (standar PsyToolkit)</option>
+              <option value="symbol_to_digit">Simbol → Angka (terbalik)</option>
+              <option value="mixed">Campuran acak tiap soal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Variasi Anti-Hafal</h2>
+          <div class="field">
+            <label for="antiHafalMode">Strategi pengacakan</label>
+            <select id="antiHafalMode">
+              <option value="shift" selected>Acak ulang kunci tiap N soal (rekomendasi)</option>
+              <option value="partial">Ganti 3 simbol + tukar posisi tiap N soal</option>
+              <option value="button_shuffle">Acak posisi tombol tiap soal</option>
+              <option value="per_trial">Acak total tiap soal (ekstrem)</option>
+              <option value="session">Standar (acak per sesi)</option>
+            </select>
+          </div>
+          <div class="field" id="rowShift">
+            <label for="shiftEvery">Interval pengacakan (N)</label>
+            <select id="shiftEvery">
+              <option value="5">Tiap 5 soal</option>
+              <option value="10" selected>Tiap 10 soal</option>
+              <option value="15">Tiap 15 soal</option>
+              <option value="20">Tiap 20 soal</option>
+            </select>
+          </div>
+          <p class="mode-desc" id="modeDesc"></p>
+        </div>
+
+        <div class="card">
+          <h2>Mode Kunci</h2>
+          <div class="field">
+            <label for="keyMode">Tabel kunci</label>
+            <select id="keyMode">
+              <option value="visible" selected>Selalu terlihat</option>
+              <option value="memory">Tersembunyi (uji memori kerja)</option>
+            </select>
+          </div>
+          <div class="field hidden" id="rowStudy">
+            <label for="studySec">Waktu menghafal tiap pengacakan</label>
+            <select id="studySec">
+              <option value="3">3 detik</option>
+              <option value="5" selected>5 detik</option>
+              <option value="8">8 detik</option>
+              <option value="12">12 detik</option>
+            </select>
+          </div>
+          <p class="mode-desc" id="keyModeDesc"></p>
+        </div>
+
+        <div class="card">
+          <h2>Aturan Jawaban Salah</h2>
+          <div class="field">
+            <label for="wrongMode">Setelah salah</label>
+            <select id="wrongMode">
+              <option value="next" selected>Lanjut ke soal berikutnya</option>
+              <option value="retry">Wajib ulang sampai benar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="wrongLock">Penalti kunci tombol</label>
+            <select id="wrongLock">
+              <option value="0" selected>Tanpa penalti</option>
+              <option value="300">300 ms</option>
+              <option value="600">600 ms</option>
+              <option value="1000">1000 ms</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Opsi Tambahan</h2>
+          <div class="toggle-row"><span>3 soal pemanasan awal</span><input type="checkbox" id="useTraining" checked /></div>
+          <div class="toggle-row"><span>Keyboard (1–9, 0, -, = untuk slot kiri→kanan)</span><input type="checkbox" id="useKeyboard" /></div>
+          <div class="toggle-row"><span>Efek suara</span><input type="checkbox" id="useSound" /></div>
+          <div class="field">
+            <label for="seedInput">Seed (opsional — sama seed = soal sama)</label>
+            <input type="text" id="seedInput" placeholder="mis. kelompok-A atau kosongkan" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <div class="start-row">
+        <button class="primary-btn" id="startBtn" type="button">Mulai Tes Sekarang</button>
+        <button class="secondary-btn" id="dailyBtn" type="button">📅 Tantangan Harian</button>
+      </div>
+
+      <div class="card history-card">
+        <div class="history-head">
+          <h2>Riwayat Terakhir</h2>
+          <button class="link-btn" id="clearHistoryBtn" type="button">Hapus riwayat</button>
+        </div>
+        <div class="history-list" id="historySetup"></div>
+      </div>
+    </div>
+
+    <!-- TEST -->
+    <div id="testView" class="hidden">
+      <div class="hud">
+        <div class="hud-pill" id="phasePill">Sesi: <span class="val" id="phaseLabel">LATIHAN (3)</span></div>
+        <div class="hud-pill"><span id="timerLabel">Sisa Waktu:</span> <span class="val" id="timerDisplay">120.0s</span></div>
+        <div class="hud-pill">Benar: <span class="val" id="scoreDisplay">0</span></div>
+        <div class="hud-pill">Salah: <span class="val" id="errorDisplay" style="color: var(--bad);">0</span></div>
+        <div class="hud-pill">Streak: <span class="val" id="streakDisplay">0</span></div>
+        <button class="hud-pill abort" id="abortBtn" type="button">Berhenti</button>
+      </div>
+
+      <div class="shift-banner" id="shiftBanner">&nbsp;</div>
+
+      <div class="peek-row hidden" id="peekRow">
+        <button class="chip" id="peekBtn" type="button">👁 Intip kunci (tombol I) — penalti 1,5 dtk</button>
+      </div>
+
+      <div class="key-wrap" id="keyWrap">
+        <div class="key-table" id="keyTable"></div>
+        <div class="mask-note">🔒 Kunci tersembunyi</div>
+      </div>
+
+      <div class="prompt-wrapper">
+        <div class="prompt-hint" id="promptHint">Cari simbol untuk angka ini</div>
+        <div class="prompt-box" id="promptBox"></div>
+      </div>
+
+      <div class="answer-grid" id="answerGrid"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="resultsView" class="hidden">
+      <div class="record-badge hidden" id="recordBadge"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Benar</div>
+          <div class="stat-val" id="resCorrect" style="color: var(--good);">0</div>
+          <div class="stat-sub" id="resTotalAttempts">dari 0 percobaan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Akurasi</div>
+          <div class="stat-val" id="resAccuracy">0%</div>
+          <div class="stat-sub" id="resErrors">0 kesalahan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rata-rata Kecepatan</div>
+          <div class="stat-val" id="resMeanRt">0.00s</div>
+          <div class="stat-sub" id="resMeanMs">0 ms / soal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tercepat / Terlambat</div>
+          <div class="stat-val" id="resMinMax">0.0s / 0.0s</div>
+          <div class="stat-sub" id="resTrend">Awal vs Akhir: -</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Laju</div>
+          <div class="stat-val" id="resRate">0</div>
+          <div class="stat-sub" id="resRateSub">benar / menit</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Skor Bersih</div>
+          <div class="stat-val" id="resNet">0</div>
+          <div class="stat-sub" id="resNetSub">benar − salah</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Streak Terbaik</div>
+          <div class="stat-val" id="resStreak">0</div>
+          <div class="stat-sub" id="resPeeks">tanpa intip</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Ritme Kecepatan (tiap jawaban benar, makin rendah makin cepat)</h3>
+        <div class="spark" id="sparkWrap"></div>
+      </div>
+
+      <div class="panel">
+        <h3 id="digitTitle">Rincian per Angka</h3>
+        <table>
+          <thead><tr id="digitHead"></tr></thead>
+          <tbody id="digitStatsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel hidden" id="dirPanel">
+        <h3>Perbandingan Arah (mode campuran)</h3>
+        <table>
+          <thead><tr><th>Arah</th><th>Percobaan</th><th>Akurasi</th><th>Rata-rata RT</th></tr></thead>
+          <tbody id="dirBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Riwayat Terakhir</h3>
+        <div class="history-list" id="historyResults"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="secondary-btn" id="copyRawBtn" type="button">Copy Data Mentah (TSV / Excel)</button>
+        <button class="secondary-btn" id="csvBtn" type="button">Unduh CSV</button>
+        <button class="secondary-btn" id="settingsBtn" type="button">Ubah Pengaturan</button>
+        <button class="primary-btn" id="restartBtn" type="button">Main Lagi (Acak Baru)</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Alat latihan mandiri untuk melatih kecepatan visual dan memori kerja. Hasilnya bersifat indikatif,
+    bukan tes klinis atau diagnosis. Semua data tersimpan hanya di browser kamu (localStorage).
+  </footer>
+
+  <script src="/symbols.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
